@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ética Profesional · Módulo 3 · Blog Académico</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:      #0e0e1a;
+    --paper:    #f5f2eb;
+    --cream:    #ede9de;
+    --gold:     #c8963e;
+    --gold-lt:  #e8c87a;
+    --teal:     #1e6b6b;
+    --teal-lt:  #2a9494;
+    --rust:     #b84a2e;
+    --mist:     #e8eef0;
+    --white:    #ffffff;
+    --serif:    'Playfair Display', Georgia, serif;
+    --sans:     'DM Sans', sans-serif;
+    --mono:     'DM Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ─── LOADING SCREEN ─────────────────────────────── */
+  #loader {
+    position: fixed; inset: 0; background: var(--ink); z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 1.5rem;
+    transition: opacity .6s ease, visibility .6s ease;
+  }
+  #loader.hide { opacity: 0; visibility: hidden; }
+  .loader-text {
+    font-family: var(--serif); font-size: 1.4rem; color: var(--gold);
+    letter-spacing: .15em;
+  }
+  .loader-bar {
+    width: 220px; height: 2px; background: rgba(255,255,255,.12); border-radius: 2px; overflow: hidden;
+  }
+  .loader-fill {
+    height: 100%; background: var(--gold); border-radius: 2px;
+    animation: loadfill 1.8s cubic-bezier(.4,0,.2,1) forwards;
+  }
+  @keyframes loadfill { from { width:0 } to { width:100% } }
+
+  /* ─── NAVIGATION ─────────────────────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(14,14,26,.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(200,150,62,.25);
+    padding: .9rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    transform: translateY(-100%); transition: transform .5s .2s ease;
+  }
+  nav.visible { transform: translateY(0); }
+  .nav-brand {
+    font-family: var(--serif); font-size: 1.05rem; color: var(--gold);
+    letter-spacing: .05em; text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 1.8rem; list-style: none; }
+  .nav-links a {
+    font-size: .82rem; font-weight: 500; color: rgba(255,255,255,.65);
+    text-decoration: none; letter-spacing: .08em; text-transform: uppercase;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--gold-lt); }
+
+  /* ─── HERO ───────────────────────────────────────── */
+  #hero {
+    min-height: 100vh; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--ink);
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 60% 40%, #1a2a3a 0%, var(--ink) 70%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0; opacity: .07;
+    background-image: linear-gradient(rgba(200,150,62,.5) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(200,150,62,.5) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .hero-glow {
+    position: absolute; width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,150,62,.12) 0%, transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%,-50%);
+    animation: pulse 5s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-50%,-50%) scale(1.12)} }
+
+  .hero-content {
+    position: relative; text-align: center; padding: 2rem;
+    opacity: 0; transform: translateY(40px);
+    animation: fadeUp .9s 2s cubic-bezier(.22,1,.36,1) forwards;
+  }
+  @keyframes fadeUp { to { opacity:1; transform:translateY(0) } }
+
+  .hero-tag {
+    display: inline-block; font-size: .72rem; font-weight: 600;
+    letter-spacing: .2em; text-transform: uppercase;
+    color: var(--gold); border: 1px solid rgba(200,150,62,.4);
+    padding: .35rem 1rem; border-radius: 2px; margin-bottom: 2rem;
+    background: rgba(200,150,62,.07);
+  }
+  .hero-title {
+    font-family: var(--serif); font-size: clamp(3rem,7vw,6rem);
+    color: var(--white); line-height: 1.08; font-weight: 900;
+    margin-bottom: 1.2rem;
+  }
+  .hero-title em { color: var(--gold); font-style: italic; }
+  .hero-subtitle {
+    font-size: clamp(.95rem,2vw,1.15rem); color: rgba(255,255,255,.55);
+    max-width: 560px; margin: 0 auto 2.5rem;
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: .6rem;
+    background: var(--gold); color: var(--ink); font-weight: 600;
+    font-size: .88rem; letter-spacing: .06em; text-transform: uppercase;
+    padding: .85rem 2rem; border-radius: 3px; text-decoration: none;
+    transition: background .2s, transform .2s;
+  }
+  .hero-cta:hover { background: var(--gold-lt); transform: translateY(-2px); }
+  .scroll-indicator {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: .4rem;
+    color: rgba(255,255,255,.3); font-size: .72rem; letter-spacing: .15em;
+    text-transform: uppercase; animation: bounce 2.5s ease-in-out infinite;
+  }
+  @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+  .scroll-indicator::after {
+    content:''; width:1px; height:40px;
+    background: linear-gradient(to bottom, rgba(200,150,62,.6), transparent);
+  }
+
+  /* ─── SECTIONS COMMON ────────────────────────────── */
+  section { padding: 6rem 2rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .section-label {
+    font-size: .72rem; font-weight: 600; letter-spacing: .25em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: .8rem;
+  }
+  .section-title {
+    font-family: var(--serif); font-size: clamp(2rem,4vw,3rem);
+    line-height: 1.15; margin-bottom: 1.2rem;
+  }
+  .section-intro {
+    font-size: 1.05rem; color: #3a3a4a; max-width: 680px;
+    margin-bottom: 3.5rem; line-height: 1.8;
+  }
+
+  /* ─── SUBTEMA CARDS ──────────────────────────────── */
+  #subtemas { background: var(--white); }
+  .subtemas-grid { display: grid; gap: 2.5rem; }
+
+  .subtema-card {
+    border: 1px solid rgba(0,0,0,.08);
+    border-radius: 8px; overflow: hidden;
+    box-shadow: 0 2px 20px rgba(0,0,0,.05);
+    opacity: 0; transform: translateY(30px);
+    transition: opacity .6s ease, transform .6s ease, box-shadow .3s;
+  }
+  .subtema-card.visible { opacity: 1; transform: translateY(0); }
+  .subtema-card:hover { box-shadow: 0 8px 40px rgba(0,0,0,.12); }
+
+  .card-header {
+    padding: 2rem 2.4rem;
+    display: flex; align-items: flex-start; gap: 1.4rem;
+    cursor: pointer; user-select: none;
+    transition: background .2s;
+  }
+  .card-header:hover { background: rgba(0,0,0,.02); }
+
+  .card-num {
+    font-family: var(--serif); font-size: 3.5rem; font-weight: 900;
+    line-height: 1; flex-shrink: 0; width: 60px; text-align: right;
+  }
+  .card-meta { flex: 1; }
+  .card-tema-label {
+    font-size: .7rem; font-weight: 600; letter-spacing: .2em;
+    text-transform: uppercase; margin-bottom: .35rem;
+  }
+  .card-title {
+    font-family: var(--serif); font-size: 1.55rem; font-weight: 700;
+    line-height: 1.25; margin-bottom: .5rem;
+  }
+  .card-summary { font-size: .92rem; color: #555; line-height: 1.6; }
+  .card-toggle {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1.5px solid; display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0; margin-top: .25rem;
+    transition: transform .3s, background .2s;
+  }
+  .card-header.open .card-toggle { transform: rotate(45deg); }
+
+  .card-body {
+    max-height: 0; overflow: hidden;
+    transition: max-height .6s cubic-bezier(.4,0,.2,1);
+    border-top: 1px solid rgba(0,0,0,.07);
+  }
+  .card-body.open { max-height: 2000px; }
+  .card-body-inner { padding: 2rem 2.4rem 2.4rem; }
+
+  .card-body-inner h3 {
+    font-family: var(--serif); font-size: 1.15rem; margin: 1.8rem 0 .7rem;
+    font-weight: 700;
+  }
+  .card-body-inner h3:first-child { margin-top: 0; }
+  .card-body-inner p { font-size: .95rem; color: #333; line-height: 1.8; margin-bottom: .8rem; }
+
+  /* Colores por tarjeta */
+  .c1 .card-num { color: var(--teal); }
+  .c1 .card-tema-label { color: var(--teal); }
+  .c1 .card-toggle { border-color: var(--teal); color: var(--teal); }
+  .c1 .card-header:hover .card-toggle { background: var(--teal); color: white; }
+
+  .c2 .card-num { color: var(--rust); }
+  .c2 .card-tema-label { color: var(--rust); }
+  .c2 .card-toggle { border-color: var(--rust); color: var(--rust); }
+  .c2 .card-header:hover .card-toggle { background: var(--rust); color: white; }
+
+  .c3 .card-num { color: var(--gold); }
+  .c3 .card-tema-label { color: var(--gold); }
+  .c3 .card-toggle { border-color: var(--gold); color: var(--gold); }
+  .c3 .card-header:hover .card-toggle { background: var(--gold); color: white; }
+
+  .c4 .card-num { color: #5a3e8c; }
+  .c4 .card-tema-label { color: #5a3e8c; }
+  .c4 .card-toggle { border-color: #5a3e8c; color: #5a3e8c; }
+  .c4 .card-header:hover .card-toggle { background: #5a3e8c; color: white; }
+
+  .c5 .card-num { color: #2e6e3e; }
+  .c5 .card-tema-label { color: #2e6e3e; }
+  .c5 .card-toggle { border-color: #2e6e3e; color: #2e6e3e; }
+  .c5 .card-header:hover .card-toggle { background: #2e6e3e; color: white; }
+
+  /* ─── RECURSOS TABLE ─────────────────────────────── */
+  .recursos-table {
+    width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem;
+    font-size: .88rem;
+  }
+  .recursos-table th {
+    padding: .7rem 1rem; text-align: left; font-size: .72rem;
+    font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    background: #f0f0f0; color: #555;
+  }
+  .recursos-table td {
+    padding: .75rem 1rem; border-bottom: 1px solid #eee; vertical-align: top;
+  }
+  .recursos-table tr:last-child td { border-bottom: none; }
+  .tag {
+    display: inline-block; font-size: .72rem; font-weight: 600;
+    padding: .2rem .6rem; border-radius: 20px; white-space: nowrap;
+  }
+  .tag-video { background: #fde8e8; color: #b84a2e; }
+  .tag-web   { background: #e8f0fd; color: #2a4e9e; }
+  .tag-game  { background: #e8fde8; color: #2e6e3e; }
+
+  /* ─── EJEMPLO BOX ────────────────────────────────── */
+  .ejemplo-box {
+    background: var(--cream); border-left: 3px solid var(--gold);
+    padding: 1.2rem 1.5rem; border-radius: 0 6px 6px 0; margin: 1rem 0;
+    font-size: .93rem; color: #2a2a3a; line-height: 1.75;
+  }
+  .ejemplo-box strong { color: var(--gold); font-family: var(--mono); font-size: .82rem; }
+
+  /* ─── REFERENCIAS ────────────────────────────────── */
+  .refs-list { list-style: none; display: flex; flex-direction: column; gap: .6rem; }
+  .refs-list li {
+    font-size: .82rem; font-family: var(--mono); color: #555;
+    padding-left: 1.5rem; text-indent: -1.5rem; line-height: 1.6;
+  }
+
+  /* ─── JUSTIFICACIÓN ──────────────────────────────── */
+  #justificacion { background: var(--ink); color: var(--white); }
+  #justificacion .section-title { color: var(--white); }
+  #justificacion .section-intro { color: rgba(255,255,255,.6); }
+
+  .just-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px,1fr));
+    gap: 1.5rem;
+  }
+  .just-card {
+    background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+    border-radius: 8px; padding: 2rem;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity .5s ease, transform .5s ease;
+  }
+  .just-card.visible { opacity: 1; transform: translateY(0); }
+  .just-num {
+    font-family: var(--serif); font-size: 3rem; font-weight: 900;
+    color: rgba(200,150,62,.2); line-height: 1; margin-bottom: .8rem;
+  }
+  .just-card h3 {
+    font-family: var(--serif); font-size: 1.1rem; color: var(--gold-lt);
+    margin-bottom: .8rem; font-weight: 700;
+  }
+  .just-card p { font-size: .9rem; color: rgba(255,255,255,.55); line-height: 1.75; }
+
+  /* ─── CONCLUSIONES ───────────────────────────────── */
+  #conclusiones { background: var(--cream); }
+  .conclusiones-layout {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start;
+  }
+  @media(max-width:768px) { .conclusiones-layout { grid-template-columns: 1fr; gap: 2rem; } }
+
+  .conclusion-item {
+    display: flex; gap: 1.2rem; align-items: flex-start; margin-bottom: 2rem;
+    opacity: 0; transform: translateX(-20px);
+    transition: opacity .5s ease, transform .5s ease;
+  }
+  .conclusion-item.visible { opacity: 1; transform: translateX(0); }
+  .conclusion-icon {
+    width: 44px; height: 44px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+  }
+  .conclusion-item h4 {
+    font-family: var(--serif); font-size: 1.05rem; font-weight: 700;
+    margin-bottom: .4rem;
+  }
+  .conclusion-item p { font-size: .9rem; color: #444; line-height: 1.7; }
+
+  /* ─── REFLEXIÓN ──────────────────────────────────── */
+  #reflexion {
+    background: linear-gradient(135deg, var(--teal) 0%, #0f3b3b 100%);
+    color: var(--white); position: relative; overflow: hidden;
+  }
+  .reflexion-pattern {
+    position: absolute; inset: 0; opacity: .04;
+    background-image: repeating-linear-gradient(45deg, white 0, white 1px, transparent 0, transparent 50%);
+    background-size: 20px 20px;
+  }
+  #reflexion .section-title { color: var(--white); }
+  #reflexion .section-label { color: var(--gold-lt); }
+
+  .reflexion-quote {
+    font-family: var(--serif); font-size: clamp(1.5rem,3vw,2.2rem);
+    font-style: italic; line-height: 1.45; color: var(--gold-lt);
+    max-width: 820px; margin: 0 auto 3.5rem;
+    border-left: 3px solid rgba(200,150,62,.5); padding-left: 2rem;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .reflexion-quote.visible { opacity: 1; transform: translateY(0); }
+
+  .reflexion-cols {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem;
+  }
+  @media(max-width:768px) { .reflexion-cols { grid-template-columns: 1fr; } }
+  .reflexion-col {
+    background: rgba(255,255,255,.07); border-radius: 10px; padding: 2rem;
+    border: 1px solid rgba(255,255,255,.1);
+    opacity: 0; transform: translateY(20px);
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  .reflexion-col.visible { opacity: 1; transform: translateY(0); }
+  .reflexion-col h3 {
+    font-family: var(--serif); font-size: 1.15rem; color: var(--gold-lt);
+    margin-bottom: 1rem; display: flex; align-items: center; gap: .6rem;
+  }
+  .reflexion-col p { font-size: .93rem; color: rgba(255,255,255,.7); line-height: 1.8; }
+
+  /* ─── FOOTER ─────────────────────────────────────── */
+  footer {
+    background: var(--ink); color: rgba(255,255,255,.35);
+    padding: 3rem 2rem; text-align: center;
+  }
+  footer .footer-logo {
+    font-family: var(--serif); font-size: 1.8rem; color: var(--gold);
+    margin-bottom: 1rem; font-weight: 900;
+  }
+  footer p { font-size: .82rem; line-height: 1.7; }
+
+  /* ─── PROGRESS BAR ───────────────────────────────── */
+  .progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: linear-gradient(90deg, var(--teal), var(--gold));
+    z-index: 999; transition: width .1s linear;
+  }
+
+  /* ─── BACK TO TOP ────────────────────────────────── */
+  .back-top {
+    position: fixed; bottom: 2rem; right: 2rem; z-index: 200;
+    width: 44px; height: 44px; background: var(--gold);
+    border-radius: 50%; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; color: var(--ink);
+    opacity: 0; transform: scale(0); transition: opacity .3s, transform .3s;
+    box-shadow: 0 4px 16px rgba(200,150,62,.4);
+  }
+  .back-top.show { opacity: 1; transform: scale(1); }
+  .back-top:hover { background: var(--gold-lt); }
+
+  /* ─── RESPONSIVE ─────────────────────────────────── */
+  @media(max-width:640px) {
+    section { padding: 4rem 1.2rem; }
+    .card-header { padding: 1.4rem 1.4rem; gap: 1rem; }
+    .card-num { font-size: 2.5rem; width: 45px; }
+    .card-body-inner { padding: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Loading screen -->
+<div id="loader">
+  <div class="loader-text">Ética Profesional</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<!-- Reading progress -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- Navigation -->
+<nav id="mainNav">
+  <a class="nav-brand" href="#hero">Ética Profesional · M3</a>
+  <ul class="nav-links">
+    <li><a href="#subtemas">Subtemas</a></li>
+    <li><a href="#justificacion">Justificación</a></li>
+    <li><a href="#conclusiones">Conclusiones</a></li>
+    <li><a href="#reflexion">Reflexión</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <span class="hero-tag">Blog Académico · Evidencia 3 · Módulo 3</span>
+    <h1 class="hero-title">Ética<br><em>Profesional</em></h1>
+    <p class="hero-subtitle">Cinco subtemas esenciales que articulan la ética con la ciudadanía, la convivencia intercultural y la responsabilidad con el futuro del planeta.</p>
+    <a href="#subtemas" class="hero-cta">Explorar contenido →</a>
+  </div>
+  <div class="scroll-indicator">Scroll</div>
+</section>
+
+<!-- Subtemas -->
+<section id="subtemas">
+  <div class="container">
+    <p class="section-label">Módulo 3 · Temas 11–15</p>
+    <h2 class="section-title">Subtemas Esenciales</h2>
+    <p class="section-intro">Selección razonada de cinco subtemas que, en conjunto, ofrecen una visión integral del ejercicio ético en la vida profesional, cívica e intercultural.</p>
+
+    <div class="subtemas-grid">
+
+      <!-- CARD 1 -->
+      <div class="subtema-card c1" data-card="1">
+        <div class="card-header" onclick="toggleCard(1)">
+          <div class="card-num">01</div>
+          <div class="card-meta">
+            <div class="card-tema-label">Tema 11</div>
+            <div class="card-title">Códigos de Alcance Universal</div>
+            <div class="card-summary">Los marcos normativos que trascienden culturas y disciplinas, anclados en los Derechos Humanos.</div>
+          </div>
+          <div class="card-toggle">＋</div>
+        </div>
+        <div class="card-body" id="body1">
+          <div class="card-body-inner">
+            <h3>Conceptualización</h3>
+            <p>Los códigos de ética de alcance universal son sistemas normativos que establecen principios y obligaciones para el ejercicio profesional responsable, alineados con los valores compartidos de los derechos humanos. La Declaración Universal de Derechos Humanos (ONU, 1948) constituye el fundamento ético que todo código de conducta profesional debe respetar.</p>
+            <p>Según Indeed México (2023), un código de ética debe regir el comportamiento del individuo dentro de su campo laboral, integrando valores como honradez, diligencia, buena fe, lealtad y justicia. La ACM (2018) señala que los profesionales tienen la obligación de promover los derechos humanos fundamentales y proteger la autonomía de cada individuo en el ejercicio de sus funciones.</p>
+            <p>Una característica distintiva es que sus principios trascienden fronteras geográficas y disciplinarias, constituyendo un mínimo moral compartido por toda la humanidad.</p>
+
+            <h3>Recursos Complementarios</h3>
+            <table class="recursos-table">
+              <thead><tr><th>Tipo</th><th>Recurso</th><th>Referencia</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tag tag-video">🎬 Video</span></td><td>TED-Ed: <em>What makes something a code of ethics?</em> — animación explicativa sobre la construcción de códigos éticos.</td><td>youtube.com/watch?v=XiuqN62sn18</td></tr>
+                <tr><td><span class="tag tag-web">🔗 Web</span></td><td>Código de Ética de la ACM en español — principios universales para profesionales de la información.</td><td>acm.org/code-of-ethics-in-spanish</td></tr>
+                <tr><td><span class="tag tag-game">🎮 Lúdico</span></td><td>Dinámica de dilemas éticos en tarjetas: 5 situaciones profesionales, el grupo elige la acción más ética argumentando con base en la DUDH.</td><td>Dinámica de aula</td></tr>
+              </tbody>
+            </table>
+
+            <h3>Ejemplo de Aplicación</h3>
+            <div class="ejemplo-box">
+              <strong>// Caso práctico</strong><br>
+              Un contador público que labora en una empresa multinacional detecta irregularidades. El código de ética del IMCP —alineado con estándares IFAC internacionales— lo obliga a actuar con integridad y revelar la información a las autoridades competentes, por encima de cualquier presión organizacional.
+            </div>
+
+            <h3>Referencias APA</h3>
+            <ul class="refs-list">
+              <li>ACM. (2018). Código de Ética y Conducta Profesional. https://www.acm.org/about-acm/code-of-ethics-in-spanish</li>
+              <li>Indeed México. (2023). Código de ética profesional: definición y ejemplos. https://mx.indeed.com</li>
+              <li>ONU. (1948). Declaración Universal de Derechos Humanos.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 2 -->
+      <div class="subtema-card c2" data-card="2">
+        <div class="card-header" onclick="toggleCard(2)">
+          <div class="card-num">02</div>
+          <div class="card-meta">
+            <div class="card-tema-label">Tema 12</div>
+            <div class="card-title">Conceptos de Ciudadanía</div>
+            <div class="card-summary">La pertenencia activa a una comunidad democrática y el ejercicio ético de derechos y deberes cívicos.</div>
+          </div>
+          <div class="card-toggle">＋</div>
+        </div>
+        <div class="card-body" id="body2">
+          <div class="card-body-inner">
+            <h3>Conceptualización</h3>
+            <p>La ciudadanía es un concepto complejo y multidimensional que implica la pertenencia a un Estado y el ejercicio de derechos y obligaciones. Concepto.de (2025) define la ética ciudadana como el conjunto de valores y normas de conducta que guían el comportamiento de los ciudadanos, estableciendo la conducta apropiada para ser considerado miembro virtuoso de la sociedad.</p>
+            <p>El Consejo de Europa (1996) señala que la ciudadanía democrática hace referencia a la participación activa de los individuos en el sistema de derechos y responsabilidades de las sociedades democráticas. El INE de México destaca que ser ciudadano en democracia significa haber ganado la prerrogativa de participar en la selección de gobernantes e influir en sus decisiones.</p>
+
+            <h3>Recursos Complementarios</h3>
+            <table class="recursos-table">
+              <thead><tr><th>Tipo</th><th>Recurso</th><th>Referencia</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tag tag-video">🎬 Video</span></td><td>Canal Encuentro: <em>¿Qué es la ciudadanía?</em> — derechos, deberes y participación democrática para universitarios.</td><td>youtube.com/watch?v=JZ7Xuu1zW3Y</td></tr>
+                <tr><td><span class="tag tag-web">🔗 Web</span></td><td>Faro Democrático UNAM: <em>Derechos de la ciudadanía</em> — recurso académico sobre dimensiones jurídicas y colectivas.</td><td>farodemocratico.juridicas.unam.mx</td></tr>
+                <tr><td><span class="tag tag-game">🎮 Lúdico</span></td><td>Simulacro de asamblea ciudadana: representar distintos sectores y deliberar sobre un problema comunitario con votación democrática.</td><td>Dinámica de aula</td></tr>
+              </tbody>
+            </table>
+
+            <h3>Ejemplo de Aplicación</h3>
+            <div class="ejemplo-box">
+              <strong>// Caso práctico</strong><br>
+              Un profesionista en administración pública municipal ejerce ciudadanía activa al participar en consultas vecinales para el presupuesto participativo, transparenta el uso de recursos y fomenta que otros ciudadanos conozcan sus derechos. La ética ciudadana permea también su vida cotidiana, no solo su cargo.
+            </div>
+
+            <h3>Referencias APA</h3>
+            <ul class="refs-list">
+              <li>Concepto.de. (2025). Ética y ciudadanía. https://concepto.de/etica-y-ciudadania/</li>
+              <li>Consejo de Europa. (1996/2023). Ciudadanía y participación. En Compass. https://www.coe.int/es/web/compass</li>
+              <li>Instituto Nacional Electoral. (s.f.). La participación ciudadana en la democracia. https://portalanterior.ine.mx</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 3 -->
+      <div class="subtema-card c3" data-card="3">
+        <div class="card-header" onclick="toggleCard(3)">
+          <div class="card-num">03</div>
+          <div class="card-meta">
+            <div class="card-tema-label">Tema 13</div>
+            <div class="card-title">La Carga Teleológica: Ética para Vivir Mejor</div>
+            <div class="card-summary">La ética orientada hacia fines: la búsqueda aristotélica de la felicidad y el bien común como guía del actuar profesional.</div>
+          </div>
+          <div class="card-toggle">＋</div>
+        </div>
+        <div class="card-body" id="body3">
+          <div class="card-body-inner">
+            <h3>Conceptualización</h3>
+            <p>La ética teleológica es una corriente filosófica cuyo núcleo es el análisis de los fines de la acción humana. La palabra griega <em>telos</em> significa meta o propósito, y una teoría moral teleológica define las acciones correctas en función de los resultados que producen (Eticaundostres, 2025). Su representante central es Aristóteles, para quien el fin último es la <em>eudaimonia</em>: la felicidad entendida como plena realización humana.</p>
+            <p>Para Aristóteles lo bueno es aquello que conduce a la felicidad. A diferencia de Platón, no busca el bien en sí mismo, sino el bien propio del hombre, lo que convierte a su ética en eminentemente práctica: no basta estudiarla, hay que vivirla a través del hábito virtuoso (Apuntes Selectividad, 2025).</p>
+            <p>El utilitarismo —otra corriente teleológica— plantea que lo bueno es lo útil y lo que beneficia a la mayor cantidad de personas, conectando directamente con la responsabilidad social de los profesionales.</p>
+
+            <h3>Recursos Complementarios</h3>
+            <table class="recursos-table">
+              <thead><tr><th>Tipo</th><th>Recurso</th><th>Referencia</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tag tag-video">🎬 Video</span></td><td>CrashCourse Philosophy: <em>Aristotle &amp; Virtue Theory</em> — explica la ética de la virtud y la eudaimonia dinámicamente.</td><td>youtube.com/watch?v=PrvtOWEXDIQ</td></tr>
+                <tr><td><span class="tag tag-web">🔗 Web</span></td><td>Studocu UANL: <em>Éticas teleológicas y deontológicas</em> — apuntes comparativos de las dos grandes tradiciones éticas normativas.</td><td>studocu.com/es-mx</td></tr>
+                <tr><td><span class="tag tag-game">🎮 Lúdico</span></td><td>Dilema del tranvía (<em>Trolley Problem</em>): debate sobre perspectiva teleológica (consecuencias) vs. deontológica (deber) aplicado a decisiones profesionales.</td><td>Dinámica de aula</td></tr>
+              </tbody>
+            </table>
+
+            <h3>Ejemplo de Aplicación</h3>
+            <div class="ejemplo-box">
+              <strong>// Caso práctico</strong><br>
+              Un médico que sigue una ética teleológica evalúa sus decisiones clínicas en función del bienestar del paciente y la comunidad. Ante un tratamiento costoso con bajo beneficio individual frente a recursos que podrían beneficiar a varios pacientes, el enfoque utilitarista lo lleva a priorizar el mayor bien colectivo, siempre respetando la dignidad individual.
+            </div>
+
+            <h3>Referencias APA</h3>
+            <ul class="refs-list">
+              <li>Eticaundostres. (2025). Ética teleológica. https://eticaundostres.blogspot.com</li>
+              <li>Apuntes Selectividad. (2025). La ética teleológica de Aristóteles. https://www.apuntes-selectividad.com</li>
+              <li>Scribd. (2021). Éticas teleológicas en la ética profesional. https://www.scribd.com</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 4 -->
+      <div class="subtema-card c4" data-card="4">
+        <div class="card-header" onclick="toggleCard(4)">
+          <div class="card-num">04</div>
+          <div class="card-meta">
+            <div class="card-tema-label">Tema 14</div>
+            <div class="card-title">Entendimiento Intercultural</div>
+            <div class="card-summary">Competencias para interactuar éticamente en un mundo globalizado, diverso y pluricultural.</div>
+          </div>
+          <div class="card-toggle">＋</div>
+        </div>
+        <div class="card-body" id="body4">
+          <div class="card-body-inner">
+            <h3>Conceptualización</h3>
+            <p>El entendimiento intercultural se refiere al conjunto de conocimientos, habilidades y actitudes que permiten interactuar de manera eficaz y respetuosa entre personas de distintos contextos culturales. En el mundo globalizado, esta competencia es una de las más demandadas en el entorno laboral (Preply, 2025).</p>
+            <p>La filósofa Adela Cortina plantea que la ética intercultural debe enfatizar el diálogo entre culturas para resolver conflictos y construir principios comunes, sustentados en el respeto mutuo, el reconocimiento de la dignidad de todas las culturas y la solidaridad ante desafíos compartidos (StudySmarter, 2024).</p>
+            <p>Blanco Torres et al. (2021) argumentan que la formación de competencias interculturales constituye un desafío único que afianza la propia identidad bajo la mirada del otro, sentando las bases de una coexistencia ética y pacífica.</p>
+
+            <h3>Recursos Complementarios</h3>
+            <table class="recursos-table">
+              <thead><tr><th>Tipo</th><th>Recurso</th><th>Referencia</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tag tag-video">🎬 Video</span></td><td>TED Talk: Chimamanda Ngozi Adichie — <em>El peligro de una sola historia</em>. Reflexión sobre estereotipos culturales.</td><td>ted.com/talks/chimamanda_ngozi_adichie</td></tr>
+                <tr><td><span class="tag tag-web">🔗 Web</span></td><td>UNESCO: Marco de Competencias Interculturales — documento oficial que detalla capacidades para individuos y sociedades.</td><td>web.dialogointercultural.co</td></tr>
+                <tr><td><span class="tag tag-game">🎮 Lúdico</span></td><td>Juego Barnga: juego de cartas donde cada equipo aprende reglas distintas sin comunicación verbal, experimentando los malentendidos interculturales.</td><td>Dinámica de aula</td></tr>
+              </tbody>
+            </table>
+
+            <h3>Ejemplo de Aplicación</h3>
+            <div class="ejemplo-box">
+              <strong>// Caso práctico</strong><br>
+              Un ingeniero mexicano en una empresa japonesa aprende que el silencio en la cultura nipona es señal de reflexión y respeto, no de desacuerdo. Sin esa competencia intercultural, interpretaría los silencios desde su propio marco cultural, dañando relaciones de negocios. La adaptación al contexto cultural no implica renunciar a su identidad.
+            </div>
+
+            <h3>Referencias APA</h3>
+            <ul class="refs-list">
+              <li>Blanco Torres, Y., Reinoso Pérez, Y., &amp; Vásquez Maestre, M. C. (2021). Competencias interculturales y globalización. Revista de Filosofía, 38, 346–357. https://doi.org/10.5281/zenodo.5149725</li>
+              <li>Preply. (2025). La importancia de la competencia intercultural. https://preply.com/es/blog</li>
+              <li>StudySmarter. (2024). Ética intercultural: definición y temas centrales. https://www.studysmarter.es</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 5 -->
+      <div class="subtema-card c5" data-card="5">
+        <div class="card-header" onclick="toggleCard(5)">
+          <div class="card-num">05</div>
+          <div class="card-meta">
+            <div class="card-tema-label">Tema 15</div>
+            <div class="card-title">Desarrollo Sustentable y Futuro</div>
+            <div class="card-summary">La responsabilidad ética con las generaciones presentes y futuras en el contexto de la crisis ambiental global.</div>
+          </div>
+          <div class="card-toggle">＋</div>
+        </div>
+        <div class="card-body" id="body5">
+          <div class="card-body-inner">
+            <h3>Conceptualización</h3>
+            <p>El desarrollo sustentable es definido por la Comisión Brundtland como el desarrollo que satisface las necesidades del presente sin comprometer la capacidad de las generaciones futuras para satisfacer las suyas (ONU, 1987). Esta definición articula el eje conceptual de los esfuerzos globales por armonizar crecimiento económico, equidad social y cuidado ambiental.</p>
+            <p>Desde la perspectiva ética, la sustentabilidad requiere del principio de responsabilidad como cuidado del ser vulnerable, que implica el principio de precaución, la solidaridad intergeneracional y la autocontención en el consumo de recursos (Vallaeys, 2013). Estos principios articulan una ética del futuro que va más allá de los intereses inmediatos del individuo o la empresa.</p>
+            <p>Los 17 Objetivos de Desarrollo Sostenible de la ONU (Agenda 2030) constituyen el marco operativo global que los profesionales de todas las disciplinas deben integrar en sus prácticas cotidianas de trabajo.</p>
+
+            <h3>Recursos Complementarios</h3>
+            <table class="recursos-table">
+              <thead><tr><th>Tipo</th><th>Recurso</th><th>Referencia</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tag tag-video">🎬 Video</span></td><td>ONU: <em>¿Qué son los Objetivos de Desarrollo Sostenible?</em> — vídeo oficial que explica los 17 ODS y su relevancia.</td><td>youtube.com/watch?v=PXS22eM0WZc</td></tr>
+                <tr><td><span class="tag tag-web">🔗 Web</span></td><td>Ciencia UANL: <em>Desarrollo sustentable con ética</em> — artículo académico que vincula ética profesional y sustentabilidad.</td><td>cienciauanl.uanl.mx/?p=5128</td></tr>
+                <tr><td><span class="tag tag-game">🎮 Lúdico</span></td><td>Calculadora de huella ecológica: los estudiantes calculan su huella personal y proponen en equipo tres acciones éticas para reducirla en su vida profesional.</td><td>footprintcalculator.org</td></tr>
+              </tbody>
+            </table>
+
+            <h3>Ejemplo de Aplicación</h3>
+            <div class="ejemplo-box">
+              <strong>// Caso práctico</strong><br>
+              Una empresa constructora que adopta criterios de sustentabilidad reduce su impacto ambiental y fortalece su reputación. El ingeniero responsable propone materiales reciclados, diseños bioclimáticos y procesos que minimizan residuos, demostrando que rentabilidad y cuidado del planeta son compatibles cuando la ética profesional orienta las decisiones.
+            </div>
+
+            <h3>Referencias APA</h3>
+            <ul class="refs-list">
+              <li>Ciencia UANL. (s.f.). Desarrollo sustentable con ética. https://cienciauanl.uanl.mx/?p=5128</li>
+              <li>ONU. (1987). Nuestro futuro común (Informe Brundtland). Comisión Mundial para el Medio Ambiente y el Desarrollo.</li>
+              <li>Vallaeys, F. (2013). La ética medioambiental: principios y valores para una ciudadanía responsable. Scielo Chile.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /subtemas-grid -->
+  </div>
+</section>
+
+<!-- Justificación -->
+<section id="justificacion">
+  <div class="container">
+    <p class="section-label">¿Por qué estos temas?</p>
+    <h2 class="section-title">Justificación de la Selección</h2>
+    <p class="section-intro">La elección de estos cinco subtemas responde a una lógica integradora: marcos normativos, identidad cívica, filosofía del bien, convivencia diversa y responsabilidad con el futuro.</p>
+
+    <div class="just-grid">
+      <div class="just-card">
+        <div class="just-num">01</div>
+        <h3>Marcos normativos universales</h3>
+        <p>Comprender que existen principios éticos que trascienden culturas permite al profesional tomar decisiones informadas en contextos complejos, evitando el relativismo moral y conductas que vulneran derechos fundamentales.</p>
+      </div>
+      <div class="just-card">
+        <div class="just-num">02</div>
+        <h3>Ciudadanía activa y democrática</h3>
+        <p>El futuro egresado no solo ejercerá una profesión técnica: también será un actor social con poder de influencia. Entender derechos y deberes ciudadanos prepara profesionales comprometidos con la justicia social y la transparencia.</p>
+      </div>
+      <div class="just-card">
+        <div class="just-num">03</div>
+        <h3>Filosofía práctica del buen vivir</h3>
+        <p>La pregunta ¿hacia dónde van mis acciones? es más transformadora que ¿qué está permitido? La dimensión teleológica ancla la reflexión moral en los fines últimos de la vida humana, convirtiendo la ética en forma de vida.</p>
+      </div>
+      <div class="just-card">
+        <div class="just-num">04</div>
+        <h3>Competencia para la diversidad global</h3>
+        <p>En un mercado laboral globalizado, la competencia intercultural es indispensable. Su ausencia genera conflictos y relaciones laborales disfuncionales; su presencia transforma la diversidad en ventaja colaborativa.</p>
+      </div>
+      <div class="just-card" style="grid-column: span 1;">
+        <div class="just-num">05</div>
+        <h3>Ética de la responsabilidad futura</h3>
+        <p>La crisis ambiental obliga a que la formación ética incorpore la responsabilidad hacia las generaciones futuras. Todo profesional genera impacto en el entorno; este subtema cierra el módulo con una perspectiva de largo plazo que da coherencia a toda la formación.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Conclusiones -->
+<section id="conclusiones">
+  <div class="container">
+    <p class="section-label">Síntesis de aprendizaje</p>
+    <h2 class="section-title">Conclusiones</h2>
+    <div class="conclusiones-layout">
+      <div>
+        <div class="conclusion-item">
+          <div class="conclusion-icon" style="background:#e8f4f0;">🌐</div>
+          <div>
+            <h4>La ética es universal pero se vive localmente</h4>
+            <p>Los principios éticos de alcance universal —como los de la DUDH— no son abstracciones: se materializan en cada decisión profesional cotidiana. El módulo 3 mostró que la ética no es un barniz externo, sino la arquitectura interna de cada acción.</p>
+          </div>
+        </div>
+        <div class="conclusion-item">
+          <div class="conclusion-icon" style="background:#f4f0e8;">⚖️</div>
+          <div>
+            <h4>Ciudadanía y profesión son inseparables</h4>
+            <p>No se puede ser un profesional ético sin ser al mismo tiempo un ciudadano comprometido. La ética profesional no termina al salir de la oficina; se extiende a la participación democrática, la transparencia y el respeto a la convivencia colectiva.</p>
+          </div>
+        </div>
+        <div class="conclusion-item">
+          <div class="conclusion-icon" style="background:#ede8f4;">🔭</div>
+          <div>
+            <h4>El fin orienta mejor que la norma</h4>
+            <p>La perspectiva teleológica reveló que preguntar ¿para qué hago esto? es más poderoso que preguntar ¿qué me permiten hacer? Orientar las acciones hacia la eudaimonia y el bien común transforma la ética en motor de desarrollo personal y profesional.</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="conclusion-item">
+          <div class="conclusion-icon" style="background:#e8f0f4;">🤝</div>
+          <div>
+            <h4>La diversidad cultural es una ventaja ética</h4>
+            <p>El entendimiento intercultural no es solo una habilidad blanda: es una postura ética que reconoce la dignidad de toda cultura. Aprenderla durante la formación universitaria prepara profesionales capaces de construir puentes donde otros solo ven barreras.</p>
+          </div>
+        </div>
+        <div class="conclusion-item">
+          <div class="conclusion-icon" style="background:#e8f4e8;">🌱</div>
+          <div>
+            <h4>La sustentabilidad es responsabilidad ética, no opción</h4>
+            <p>El desarrollo sustentable demostró ser el tema que mejor integra todos los ejes del módulo: exige marcos normativos, ciudadanía activa, pensamiento orientado al bien común, respeto intercultural y visión de largo plazo. Es la ética llevada a escala planetaria.</p>
+          </div>
+        </div>
+        <div class="conclusion-item">
+          <div class="conclusion-icon" style="background:#f4e8e8;">💡</div>
+          <div>
+            <h4>El aprendizaje significativo requiere compromiso personal</h4>
+            <p>Ninguno de estos subtemas genera aprendizaje significativo si solo se memoriza. Su valor emerge cuando el estudiante los confronta con su propia vida, sus decisiones reales y sus proyectos de futuro. La ética profesional es, en última instancia, un proyecto de vida.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Reflexión -->
+<section id="reflexion">
+  <div class="reflexion-pattern"></div>
+  <div class="container">
+    <p class="section-label">Impacto personal y profesional</p>
+    <h2 class="section-title">Reflexión Final</h2>
+
+    <blockquote class="reflexion-quote" id="rQuote">
+      "La ética no es un conjunto de restricciones que limitan nuestra libertad, sino el conjunto de virtudes que nos permiten ser verdaderamente libres al actuar con coherencia, dignidad y propósito."
+    </blockquote>
+
+    <div class="reflexion-cols">
+      <div class="reflexion-col" id="rCol1">
+        <h3>🏢 En el entorno laboral</h3>
+        <p>La asignatura de Ética Profesional tiene un impacto transformador en mi actuar laboral porque me dotó de herramientas conceptuales para enfrentar dilemas reales. Ya no es suficiente saber hacer algo técnicamente: debo preguntarme si hacerlo es correcto, si respeta los derechos de quienes me rodean, si contribuye al bien común y si podría sostenerse en el tiempo sin dañar el entorno.</p>
+        <p style="margin-top:1rem;">Los códigos de ética universales me recuerdan que existen mínimos morales innegociables; la perspectiva teleológica me orienta hacia el bien como fin, no solo como cumplimiento formal; y la competencia intercultural me prepara para el entorno laboral globalizado donde la diferencia cultural puede ser fuente de riqueza o de conflicto, dependiendo de la actitud con que me acerque a ella.</p>
+      </div>
+      <div class="reflexion-col" id="rCol2">
+        <h3>🌍 En el entorno personal y ciudadano</h3>
+        <p>En el plano personal, esta asignatura reforzó mi convicción de que ser profesional y ser ciudadano son roles indivisibles. No puedo pedir integridad a mis gobernantes si no la ejerzo yo mismo en mi vida cotidiana. La ciudadanía activa, el respeto a la diversidad cultural y la responsabilidad ambiental no son cargas adicionales: son expresiones de una vida coherente.</p>
+        <p style="margin-top:1rem;">El tema de desarrollo sustentable, en particular, me hizo consciente de que cada decisión de consumo, cada actitud frente al medio ambiente y cada voto ciudadano tiene consecuencias para generaciones que aún no han nacido. Esa conciencia es el mejor legado que esta asignatura deja en mi formación: la comprensión de que el presente que construyo con mis decisiones es el futuro que otros heredarán.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-logo">Ética Profesional</div>
+  <p>Blog Académico · Evidencia 3, Parte 2 · Módulo 3<br>
+  Universidad · Licenciatura · Villahermosa, Tabasco, México · 2026</p>
+  <p style="margin-top:1rem; font-size:.75rem; opacity:.5;">Diseñado con fines educativos. Contenido con referencias APA 7.ª edición.</p>
+</footer>
+
+<!-- Back to top -->
+<button class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+  // ── Loader
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('loader').classList.add('hide');
+      document.getElementById('mainNav').classList.add('visible');
+    }, 2000);
+  });
+
+  // ── Progress bar
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = (window.scrollY / (h.scrollHeight - h.clientHeight)) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('backTop').classList.toggle('show', window.scrollY > 500);
+  });
+
+  // ── Card accordion
+  function toggleCard(n) {
+    const body = document.getElementById('body' + n);
+    const headers = document.querySelectorAll('.card-header');
+    const hdr = headers[n - 1];
+    const isOpen = body.classList.contains('open');
+    body.classList.toggle('open', !isOpen);
+    hdr.classList.toggle('open', !isOpen);
+  }
+
+  // ── Intersection Observer for animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 120);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll(
+    '.subtema-card, .just-card, .conclusion-item, .reflexion-quote, .reflexion-col'
+  ).forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
